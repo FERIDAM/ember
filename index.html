@@ -13,7 +13,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <style>
-    /* ── RESET & BASE ─────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg:        #0e0b0a;
@@ -26,53 +25,37 @@
       --cream:     #f5e9d3;
       --muted:     #7a6a58;
       --danger:    #c0392b;
-      --radius:    14px;
       --font-body: 'DM Sans', sans-serif;
       --font-display: 'Playfair Display', serif;
     }
     html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--cream); }
 
-    /* ── NOISE OVERLAY ────────────────────────────────── */
     body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0;
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
     }
-
-    /* ── GLOW BLOB ────────────────────────────────────── */
-    .blob {
-      position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; z-index: 0; pointer-events: none;
-    }
+    .blob { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.12; z-index: 0; pointer-events: none; }
     .blob-1 { width: 600px; height: 600px; background: var(--amber); top: -200px; right: -200px; }
     .blob-2 { width: 400px; height: 400px; background: #8b3a00; bottom: -150px; left: -100px; }
 
-    /* ── PAGES ────────────────────────────────────────── */
     .page { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; transition: opacity .35s, transform .35s; }
     .page.hidden { opacity: 0; pointer-events: none; transform: translateY(12px); }
 
-    /* ── AUTH CARD ────────────────────────────────────── */
+    /* ── AUTH ── */
     .auth-card {
-      width: 420px; max-width: 95vw;
-      background: var(--surface); border: 1px solid var(--border);
+      width: 420px; max-width: 95vw; background: var(--surface); border: 1px solid var(--border);
       border-radius: 24px; padding: 48px 40px;
       box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(232,146,58,.06);
       animation: rise .5s ease both;
     }
     @keyframes rise { from { opacity:0; transform: translateY(24px); } }
-
     .auth-logo { text-align: center; margin-bottom: 36px; }
     .auth-logo .flame { font-size: 48px; line-height: 1; margin-bottom: 8px; }
     .auth-logo h1 { font-family: var(--font-display); font-size: 2.2rem; color: var(--amber-glow); letter-spacing: .02em; }
     .auth-logo p  { font-size: .82rem; color: var(--muted); margin-top: 4px; letter-spacing: .08em; text-transform: uppercase; }
-
-    .tab-switch { display: flex; gap: 0; margin-bottom: 32px; background: var(--surface2); border-radius: 10px; padding: 4px; }
-    .tab-btn {
-      flex: 1; padding: 9px; border: none; background: transparent; color: var(--muted);
-      border-radius: 8px; font-family: var(--font-body); font-size: .875rem; font-weight: 500; cursor: pointer; transition: all .2s;
-    }
+    .tab-switch { display: flex; margin-bottom: 32px; background: var(--surface2); border-radius: 10px; padding: 4px; }
+    .tab-btn { flex: 1; padding: 9px; border: none; background: transparent; color: var(--muted); border-radius: 8px; font-family: var(--font-body); font-size: .875rem; font-weight: 500; cursor: pointer; transition: all .2s; }
     .tab-btn.active { background: var(--amber); color: #1a0e05; }
-
     label { display: block; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     input[type=email], input[type=password], input[type=text] {
       width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
@@ -81,100 +64,126 @@
     }
     input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232,146,58,.18); }
     input::placeholder { color: var(--muted); }
-
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px;
-      font-family: var(--font-body); font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s;
-    }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-family: var(--font-body); font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s; }
     .btn-primary { background: var(--amber); color: #1a0e05; }
     .btn-primary:hover { background: var(--amber-glow); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(232,146,58,.35); }
-    .btn-google {
-      background: var(--surface2); color: var(--cream); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px;
-    }
+    .btn-google { background: var(--surface2); color: var(--cream); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
     .btn-google:hover { border-color: var(--amber-dim); background: #2a221a; }
-    .btn-google svg { flex-shrink: 0; }
-
     .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: .8rem; }
     .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
-
     .error-msg { background: rgba(192,57,43,.15); border: 1px solid rgba(192,57,43,.4); color: #e88; border-radius: 8px; padding: 10px 14px; font-size: .85rem; margin-bottom: 16px; display: none; }
     .error-msg.show { display: block; animation: rise .2s ease; }
-
     .success-msg { background: rgba(46,139,87,.15); border: 1px solid rgba(46,139,87,.4); color: #6ecf8e; border-radius: 8px; padding: 10px 14px; font-size: .85rem; margin-bottom: 16px; display: none; }
     .success-msg.show { display: block; animation: rise .2s ease; }
-
     .forgot-link { display: block; text-align: right; font-size: .78rem; color: var(--muted); margin-top: -10px; margin-bottom: 18px; cursor: pointer; background: none; border: none; font-family: var(--font-body); padding: 0; transition: color .2s; }
     .forgot-link:hover { color: var(--amber); }
-
     .back-link { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); cursor: pointer; background: none; border: none; font-family: var(--font-body); padding: 0 0 24px 0; transition: color .2s; }
     .back-link:hover { color: var(--amber); }
-    .back-link svg { transition: transform .2s; }
     .back-link:hover svg { transform: translateX(-3px); }
+    .back-link svg { transition: transform .2s; }
 
-    /* ── CHAT LAYOUT ──────────────────────────────────── */
+    /* ── CHAT ── */
     #chat-page { flex-direction: column; padding: 0; align-items: stretch; justify-content: stretch; }
-
-    .chat-header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 16px 24px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; z-index: 2;
-    }
+    .chat-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; z-index: 2; }
     .chat-header .flame-sm { font-size: 24px; }
     .chat-header h2 { font-family: var(--font-display); font-size: 1.4rem; color: var(--amber-glow); flex: 1; }
-    .user-pill {
-      display: flex; align-items: center; gap: 8px; background: var(--surface2);
-      border: 1px solid var(--border); border-radius: 50px; padding: 6px 14px 6px 6px;
-    }
-    .avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: var(--amber); display:flex; align-items:center; justify-content:center; font-weight: 700; color: #1a0e05; font-size: .8rem; flex-shrink: 0; overflow: hidden; }
+    .user-pill { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 50px; padding: 6px 14px 6px 6px; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--amber); display:flex; align-items:center; justify-content:center; font-weight: 700; color: #1a0e05; font-size: .8rem; flex-shrink: 0; overflow: hidden; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-name { font-size: .82rem; font-weight: 500; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .btn-signout { background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; color: var(--muted); font-size: .78rem; cursor: pointer; transition: all .2s; }
     .btn-signout:hover { border-color: var(--danger); color: #e88; }
 
-    /* ── MESSAGES ─────────────────────────────────────── */
+    /* ── MESSAGES ── */
     #messages-container { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
     #messages-container::-webkit-scrollbar { width: 6px; }
-    #messages-container::-webkit-scrollbar-track { background: transparent; }
     #messages-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-    .msg-row { display: flex; gap: 10px; align-items: flex-end; animation: rise .25s ease; max-width: 75%; }
+    .msg-row { display: flex; gap: 10px; align-items: flex-end; animation: rise .25s ease; max-width: 75%; position: relative; }
     .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row .msg-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--amber-dim); display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; flex-shrink: 0; overflow: hidden; }
-    .msg-row .msg-avatar img { width:100%;height:100%;object-fit:cover; }
+    .msg-row .msg-avatar img { width:100%; height:100%; object-fit:cover; }
 
-    .msg-bubble {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px 18px 18px 4px;
-      padding: 10px 14px; max-width: 100%;
-    }
+    .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 18px 18px 18px 4px; padding: 10px 14px; max-width: 100%; }
     .msg-row.mine .msg-bubble { background: var(--amber-dim); border-color: transparent; border-radius: 18px 18px 4px 18px; }
     .msg-sender { font-size: .72rem; font-weight: 600; color: var(--amber); margin-bottom: 3px; }
     .msg-row.mine .msg-sender { text-align: right; }
     .msg-text { font-size: .9rem; line-height: 1.5; word-break: break-word; }
-    .msg-time { font-size: .68rem; color: var(--muted); margin-top: 4px; }
-    .msg-row.mine .msg-time { text-align: right; }
+    .msg-time { font-size: .68rem; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+    .msg-row.mine .msg-time { justify-content: flex-end; }
+    .edited-tag { font-style: italic; }
 
-    .system-msg { text-align: center; font-size: .75rem; color: var(--muted); padding: 4px 0; font-style: italic; }
+    /* ── MESSAGE ACTION BUTTONS (hover) ── */
+    .msg-actions {
+      position: absolute; top: -34px; display: flex; gap: 3px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px; opacity: 0; pointer-events: none;
+      transition: opacity .15s; z-index: 10; white-space: nowrap;
+    }
+    .msg-row.mine .msg-actions { right: 0; }
+    .msg-row:not(.mine) .msg-actions { left: 40px; }
+    .msg-row:hover .msg-actions { opacity: 1; pointer-events: all; }
 
-    /* ── INPUT BAR ────────────────────────────────────── */
-    .input-bar {
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 16px 24px; display: flex; gap: 12px; align-items: center; flex-shrink: 0;
+    .action-btn {
+      background: none; border: none; cursor: pointer; padding: 4px 8px;
+      border-radius: 6px; font-size: .74rem; display: flex; align-items: center;
+      gap: 4px; color: var(--muted); font-family: var(--font-body); font-weight: 500;
+      transition: background .15s, color .15s;
     }
-    #msg-input {
-      flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 16px; color: var(--cream); font-family: var(--font-body); font-size: .9rem;
-      outline: none; transition: border-color .2s; resize: none; height: 46px;
+    .action-btn:hover { background: var(--border); color: var(--cream); }
+    .action-btn.delete:hover { background: rgba(192,57,43,.25); color: #e88; }
+
+    /* ── INLINE EDIT ── */
+    .msg-edit-wrap { display: none; margin-top: 8px; }
+    .msg-edit-wrap.active { display: flex; flex-direction: column; gap: 6px; }
+    .msg-edit-input {
+      background: rgba(0,0,0,.25); border: 1px solid var(--amber-dim); border-radius: 8px;
+      padding: 8px 10px; color: var(--cream); font-family: var(--font-body); font-size: .9rem;
+      outline: none; resize: none; width: 100%; line-height: 1.5; min-height: 60px;
     }
+    .msg-edit-input:focus { border-color: var(--amber); }
+    .edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .edit-save-btn, .edit-cancel-btn {
+      border: none; border-radius: 6px; padding: 5px 14px;
+      font-family: var(--font-body); font-size: .78rem; font-weight: 600; cursor: pointer; transition: all .15s;
+    }
+    .edit-save-btn { background: var(--amber); color: #1a0e05; }
+    .edit-save-btn:hover { background: var(--amber-glow); }
+    .edit-cancel-btn { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .edit-cancel-btn:hover { color: var(--cream); }
+
+    /* ── DELETE MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 32px; width: 340px; max-width: 90vw;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+      transform: translateY(12px); transition: transform .2s;
+    }
+    .modal-overlay.show .modal { transform: translateY(0); }
+    .modal h3 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 8px; }
+    .modal p { font-size: .85rem; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 9px; font-family: var(--font-body); font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .modal-cancel { background: var(--surface2); color: var(--muted); border: 1px solid var(--border) !important; }
+    .modal-cancel:hover { color: var(--cream); }
+    .modal-delete { background: var(--danger); color: #fff; }
+    .modal-delete:hover { background: #e74c3c; }
+
+    /* ── INPUT BAR ── */
+    .input-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 16px 24px; display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    #msg-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--cream); font-family: var(--font-body); font-size: .9rem; outline: none; transition: border-color .2s; resize: none; height: 46px; }
     #msg-input:focus { border-color: var(--amber); }
-    .send-btn {
-      width: 46px; height: 46px; background: var(--amber); border: none; border-radius: 12px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      transition: all .2s;
-    }
+    .send-btn { width: 46px; height: 46px; background: var(--amber); border: none; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
     .send-btn:hover { background: var(--amber-glow); transform: scale(1.05); }
     .send-btn svg { color: #1a0e05; }
 
-    /* ── LOADING ──────────────────────────────────────── */
+    /* ── LOADING ── */
     .loading-screen { display: flex; flex-direction: column; align-items: center; gap: 16px; }
     .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--amber); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -183,6 +192,18 @@
 <body>
   <div class="blob blob-1"></div>
   <div class="blob blob-2"></div>
+
+  <!-- ── DELETE CONFIRM MODAL ── -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <h3>Delete message?</h3>
+      <p>This will permanently remove the message for everyone in the chat.</p>
+      <div class="modal-actions">
+        <button class="modal-cancel" id="modal-cancel-btn">Cancel</button>
+        <button class="modal-delete" id="modal-confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ── LOADING ── -->
   <div class="page" id="loading-page">
@@ -275,10 +296,6 @@
   </div>
 
   <script>
-    // ══════════════════════════════════════════════════════
-    // 🔧 FIREBASE CONFIG — Replace with your own values
-    //    https://console.firebase.google.com → Project Settings
-    // ══════════════════════════════════════════════════════
     const firebaseConfig = {
       apiKey:            "AIzaSyA84A5RWChmXIK9ZkZ2PPYAX3alDUbvZLg",
       authDomain:        "groupchat-22066.firebaseapp.com",
@@ -289,33 +306,34 @@
       measurementId:     "G-9BXZ6W42P4"
     };
 
-    // Init Firebase
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db   = firebase.firestore();
     const googleProvider = new firebase.auth.GoogleAuthProvider();
 
-    // ── DOM refs ───────────────────────────────────────────
+    // ── Pages ──────────────────────────────────────────────
     const pages = {
       loading: document.getElementById('loading-page'),
       auth:    document.getElementById('auth-page'),
       chat:    document.getElementById('chat-page'),
     };
-
     function showPage(name) {
       Object.entries(pages).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
     }
 
-    // ── Error helper ───────────────────────────────────────
-    const errorBox = document.getElementById('error-box');
-    function showError(msg) { errorBox.textContent = msg; errorBox.classList.add('show'); }
-    function clearError()   { errorBox.classList.remove('show'); }
+    // ── Feedback ───────────────────────────────────────────
+    const errorBox   = document.getElementById('error-box');
+    const successBox = document.getElementById('success-box');
+    function showError(msg)   { errorBox.textContent = msg;   errorBox.classList.add('show'); }
+    function clearError()     { errorBox.classList.remove('show'); }
+    function showSuccess(msg) { successBox.textContent = msg; successBox.classList.add('show'); }
+    function clearSuccess()   { successBox.classList.remove('show'); }
 
     // ── Auth state ─────────────────────────────────────────
     let currentUser = null;
     let unsubMessages = null;
 
-    auth.onAuthStateChanged(async user => {
+    auth.onAuthStateChanged(user => {
       if (user) {
         currentUser = user;
         renderUserHeader(user);
@@ -340,20 +358,17 @@
       });
     });
 
-    // ── Email/Password login ───────────────────────────────
+    // ── Login ──────────────────────────────────────────────
     document.getElementById('login-btn').addEventListener('click', async () => {
       clearError();
       const email = document.getElementById('login-email').value.trim();
       const pass  = document.getElementById('login-pass').value;
       if (!email || !pass) return showError('Please fill in all fields.');
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-      } catch (e) {
-        showError(friendlyError(e));
-      }
+      try { await auth.signInWithEmailAndPassword(email, pass); }
+      catch (e) { showError(friendlyError(e)); }
     });
 
-    // ── Email/Password signup ──────────────────────────────
+    // ── Signup ─────────────────────────────────────────────
     document.getElementById('signup-btn').addEventListener('click', async () => {
       clearError();
       const name  = document.getElementById('signup-name').value.trim();
@@ -364,40 +379,29 @@
         const cred = await auth.createUserWithEmailAndPassword(email, pass);
         await cred.user.updateProfile({ displayName: name });
         await cred.user.reload();
-      } catch (e) {
-        showError(friendlyError(e));
-      }
+      } catch (e) { showError(friendlyError(e)); }
     });
 
     // ── Forgot password ────────────────────────────────────
-    const successBox = document.getElementById('success-box');
-    function showSuccess(msg) { successBox.textContent = msg; successBox.classList.add('show'); }
-    function clearSuccess()   { successBox.classList.remove('show'); }
-
     function showForgotForm() {
       clearError(); clearSuccess();
-      document.getElementById('login-form').style.display   = 'none';
-      document.getElementById('signup-form').style.display  = 'none';
-      document.getElementById('forgot-form').style.display  = '';
-      document.querySelector('.tab-switch').style.display   = 'none';
-      // Pre-fill email if already typed
+      document.getElementById('login-form').style.display  = 'none';
+      document.getElementById('signup-form').style.display = 'none';
+      document.getElementById('forgot-form').style.display = '';
+      document.querySelector('.tab-switch').style.display  = 'none';
       const email = document.getElementById('login-email').value.trim();
       if (email) document.getElementById('reset-email').value = email;
     }
-
     function showLoginForm() {
       clearError(); clearSuccess();
-      document.getElementById('forgot-form').style.display  = 'none';
-      document.getElementById('login-form').style.display   = '';
-      document.getElementById('signup-form').style.display  = 'none';
-      document.querySelector('.tab-switch').style.display   = '';
-      // Re-activate login tab
+      document.getElementById('forgot-form').style.display = 'none';
+      document.getElementById('login-form').style.display  = '';
+      document.getElementById('signup-form').style.display = 'none';
+      document.querySelector('.tab-switch').style.display  = '';
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'login'));
     }
-
     document.getElementById('forgot-link').addEventListener('click', showForgotForm);
     document.getElementById('back-to-login').addEventListener('click', showLoginForm);
-
     document.getElementById('reset-btn').addEventListener('click', async () => {
       clearError(); clearSuccess();
       const email = document.getElementById('reset-email').value.trim();
@@ -406,19 +410,14 @@
         await auth.sendPasswordResetEmail(email);
         showSuccess(`Reset link sent to ${email}. Check your inbox.`);
         document.getElementById('reset-email').value = '';
-      } catch (e) {
-        showError(friendlyError(e));
-      }
+      } catch (e) { showError(friendlyError(e)); }
     });
 
-    // ── Google login ───────────────────────────────────────
+    // ── Google ─────────────────────────────────────────────
     async function googleSignIn() {
       clearError();
-      try {
-        await auth.signInWithPopup(googleProvider);
-      } catch (e) {
-        showError(friendlyError(e));
-      }
+      try { await auth.signInWithPopup(googleProvider); }
+      catch (e) { showError(friendlyError(e)); }
     }
     document.getElementById('google-login-btn').addEventListener('click', googleSignIn);
     document.getElementById('google-signup-btn').addEventListener('click', googleSignIn);
@@ -428,46 +427,59 @@
 
     // ── User header ────────────────────────────────────────
     function renderUserHeader(user) {
-      const nameEl   = document.getElementById('header-name');
-      const avatarEl = document.getElementById('header-avatar');
       const name = user.displayName || user.email || 'User';
-      nameEl.textContent = name;
-      if (user.photoURL) {
-        avatarEl.innerHTML = `<img src="${user.photoURL}" alt="${name}" />`;
-      } else {
-        avatarEl.textContent = name.charAt(0).toUpperCase();
-      }
+      document.getElementById('header-name').textContent = name;
+      const av = document.getElementById('header-avatar');
+      av.innerHTML = user.photoURL ? `<img src="${user.photoURL}" alt="${name}" />` : name.charAt(0).toUpperCase();
     }
 
     // ── Messages ───────────────────────────────────────────
     const messagesEl = document.getElementById('messages-container');
+    const msgEls = {}; // docId → DOM element
 
     function subscribeMessages() {
       messagesEl.innerHTML = '';
+      Object.keys(msgEls).forEach(k => delete msgEls[k]);
+
       unsubMessages = db.collection('messages')
         .orderBy('createdAt', 'asc')
         .limitToLast(100)
         .onSnapshot(snapshot => {
           snapshot.docChanges().forEach(change => {
-            if (change.type === 'added') appendMessage(change.doc.data());
+            const { type, doc } = change;
+            if (type === 'added') {
+              const el = buildMsgEl(doc.id, doc.data());
+              msgEls[doc.id] = el;
+              messagesEl.appendChild(el);
+            }
+            if (type === 'modified') {
+              const el = buildMsgEl(doc.id, doc.data());
+              const old = msgEls[doc.id];
+              if (old) messagesEl.replaceChild(el, old);
+              msgEls[doc.id] = el;
+            }
+            if (type === 'removed') {
+              msgEls[doc.id]?.remove();
+              delete msgEls[doc.id];
+            }
           });
           scrollBottom();
         }, err => console.error('Firestore error:', err));
     }
 
-    function appendMessage(data) {
+    function buildMsgEl(docId, data) {
       const isMine = data.uid === currentUser?.uid;
       const row = document.createElement('div');
       row.className = 'msg-row' + (isMine ? ' mine' : '');
 
+      // Avatar
       const avatarEl = document.createElement('div');
       avatarEl.className = 'msg-avatar';
-      if (data.photoURL) {
-        avatarEl.innerHTML = `<img src="${data.photoURL}" alt="" />`;
-      } else {
-        avatarEl.textContent = (data.displayName || '?').charAt(0).toUpperCase();
-      }
+      avatarEl.innerHTML = data.photoURL
+        ? `<img src="${data.photoURL}" alt="" />`
+        : (data.displayName || '?').charAt(0).toUpperCase();
 
+      // Bubble
       const bubble = document.createElement('div');
       bubble.className = 'msg-bubble';
 
@@ -475,30 +487,118 @@
       sender.className = 'msg-sender';
       sender.textContent = isMine ? 'You' : (data.displayName || 'Anonymous');
 
-      const text = document.createElement('div');
-      text.className = 'msg-text';
-      text.textContent = data.text;
+      const textEl = document.createElement('div');
+      textEl.className = 'msg-text';
+      textEl.textContent = data.text;
 
-      const time = document.createElement('div');
-      time.className = 'msg-time';
-      time.textContent = data.createdAt ? formatTime(data.createdAt.toDate()) : '';
-
-      bubble.append(sender, text, time);
-      if (isMine) {
-        row.append(bubble, avatarEl);
-      } else {
-        row.append(avatarEl, bubble);
+      const timeEl = document.createElement('div');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = data.createdAt ? formatTime(data.createdAt.toDate()) : '';
+      if (data.edited) {
+        const tag = document.createElement('span');
+        tag.className = 'edited-tag';
+        tag.textContent = '· edited';
+        timeEl.appendChild(tag);
       }
-      messagesEl.appendChild(row);
+
+      bubble.append(sender, textEl, timeEl);
+
+      // Own messages get edit + delete controls
+      if (isMine) {
+        // Inline edit form
+        const editWrap = document.createElement('div');
+        editWrap.className = 'msg-edit-wrap';
+
+        const editInput = document.createElement('textarea');
+        editInput.className = 'msg-edit-input';
+        editInput.value = data.text;
+
+        const editActions = document.createElement('div');
+        editActions.className = 'edit-actions';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'edit-save-btn';
+        saveBtn.textContent = 'Save';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'edit-cancel-btn';
+        cancelBtn.textContent = 'Cancel';
+
+        function toggleEdit(on) {
+          textEl.style.display   = on ? 'none' : '';
+          timeEl.style.display   = on ? 'none' : '';
+          editWrap.classList.toggle('active', on);
+          if (on) { editInput.value = data.text; editInput.focus(); editInput.select(); }
+        }
+
+        saveBtn.addEventListener('click', async () => {
+          const newText = editInput.value.trim();
+          if (!newText) return;
+          if (newText === data.text) { toggleEdit(false); return; }
+          try {
+            await db.collection('messages').doc(docId).update({ text: newText, edited: true });
+          } catch (e) { console.error('Edit error:', e); }
+        });
+
+        cancelBtn.addEventListener('click', () => toggleEdit(false));
+
+        editInput.addEventListener('keydown', e => {
+          if (e.key === 'Escape') toggleEdit(false);
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveBtn.click(); }
+        });
+
+        editActions.append(cancelBtn, saveBtn);
+        editWrap.append(editInput, editActions);
+        bubble.appendChild(editWrap);
+
+        // Action buttons (shown on hover)
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'action-btn';
+        editBtn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit`;
+        editBtn.addEventListener('click', () => toggleEdit(true));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'action-btn delete';
+        delBtn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg> Delete`;
+        delBtn.addEventListener('click', () => openDeleteModal(docId));
+
+        actions.append(editBtn, delBtn);
+        row.appendChild(actions);
+      }
+
+      row.append(isMine ? bubble : avatarEl, isMine ? avatarEl : bubble);
+      return row;
     }
 
     function formatTime(date) {
       return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
+    function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
 
-    function scrollBottom() {
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+    // ── Delete modal ───────────────────────────────────────
+    const deleteModal = document.getElementById('delete-modal');
+    let pendingDeleteId = null;
+
+    function openDeleteModal(docId) {
+      pendingDeleteId = docId;
+      deleteModal.classList.add('show');
     }
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.remove('show');
+    }
+
+    document.getElementById('modal-cancel-btn').addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', e => { if (e.target === deleteModal) closeDeleteModal(); });
+    document.getElementById('modal-confirm-btn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      try { await db.collection('messages').doc(pendingDeleteId).delete(); }
+      catch (e) { console.error('Delete error:', e); }
+      closeDeleteModal();
+    });
 
     // ── Send message ───────────────────────────────────────
     async function sendMessage() {
@@ -513,25 +613,22 @@
           uid: currentUser.uid,
           displayName: currentUser.displayName || currentUser.email || 'Anonymous',
           photoURL: currentUser.photoURL || null,
+          edited: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         });
-      } catch (e) {
-        console.error('Send error:', e);
-      }
+      } catch (e) { console.error('Send error:', e); }
     }
 
     document.getElementById('send-btn').addEventListener('click', sendMessage);
     document.getElementById('msg-input').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
-
-    // Auto-resize textarea
     document.getElementById('msg-input').addEventListener('input', function() {
       this.style.height = 'auto';
       this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
 
-    // ── Friendly error messages ────────────────────────────
+    // ── Friendly errors ────────────────────────────────────
     function friendlyError(e) {
       const map = {
         'auth/user-not-found':        'No account found with this email.',
